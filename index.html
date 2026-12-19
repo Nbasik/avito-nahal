@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тамагочи-Нахал · AvitoTech</title>
+  <style>
+    :root {
+      --bg: #eef0f4;
+      --shell: #d8dce3;
+      --shell-dark: #b6bcc7;
+      --lcd: #b9c4a6;
+      --lcd-ink: #1e2618;
+      --accent: #d9483b;
+      --text: #181a1f;
+      --muted: #5b6270;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at top, #f7f8fb, var(--bg));
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text);
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 430px;
+      background: var(--shell);
+      border-radius: 34px 34px 54px 54px;
+      padding: 22px 22px 28px;
+      border: 3px solid #c5cbd6;
+      box-shadow:
+        0 20px 50px rgba(24, 26, 31, 0.16),
+        inset 0 2px 0 rgba(255, 255, 255, 0.7),
+        inset 0 -8px 0 var(--shell-dark);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .led-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+    }
+
+    .led {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4b5563;
+      transition: background 0.2s;
+    }
+
+    .led.alert {
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulse 0.7s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(0.9); opacity: 0.7; }
+      to { transform: scale(1.25); opacity: 1; }
+    }
+
+    .icon-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid #9aa2b0;
+      background: #eef1f5;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .mini-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .demand-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #2b1615;
+      color: #ffd6d2;
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .demand-banner.show {
+      display: flex;
+    }
+
+    .lcd {
+      background: var(--lcd);
+      color: var(--lcd-ink);
+      border-radius: 18px;
+      padding: 14px;
+      border: 4px solid #7f8970;
+      box-shadow: inset 0 4px 12px rgba(30, 38, 24, 0.25);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(30, 38, 24, 0.04) 0px,
+        rgba(30, 38, 24, 0.04) 2px,
+        transparent 2px,
+        transparent 4px
+      );
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 11px;
+    }
+
+    .bar-track {
+      height: 8px;
+      background: rgba(30, 38, 24, 0.18);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--lcd-ink);
+      width: 50%;
+      transition: width 0.25s ease;
+    }
+
+    .stage {
+      min-height: 132px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      margin: 4px 0 10px;
+    }
+
+    .pet {
+      width: 112px;
+      height: 112px;
+      animation: bob 1.8s ease-in-out infinite;
+    }
+
+    .pet.angry {
+      animation: shake 0.28s infinite;
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-4px) rotate(-2deg); }
+      75% { transform: translateX(4px) rotate(2deg); }
+    }
+
+    .speech {
+      min-height: 54px;
+      background: rgba(30, 38, 24, 0.09);
+      border-left: 4px solid var(--lcd-ink);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.38;
+      font-weight: 600;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 13px 8px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #f5f7fa;
+      color: var(--text);
+      box-shadow: 0 5px 0 #9aa2b0;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .action-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #9aa2b0;
+    }
+
+    .action-btn.apology {
+      grid-column: 1 / -1;
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 5px 0 #8d261d;
+    }
+
+    .footer {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="top-bar">
+      <div class="led-wrap">
+        <span id="led" class="led"></span>
+        <span id="modeLabel">РЕЖИМ: ОСУЖДЕНИЕ</span>
+      </div>
+      <div class="icon-btns">
+        <button id="soundBtn" class="mini-btn active" type="button">ЗВУК: ВКЛ</button>
+        <button id="notifyBtn" class="mini-btn" type="button">PUSH</button>
+      </div>
+    </div>
+
+    <div id="demandBanner" class="demand-banner">
+      <span id="demandText">ТРЕБОВАНИЕ: ПОКОРМИ МЕНЯ</span>
+      <span id="demandTimer">15с</span>
+    </div>
+
+    <section class="lcd">
+      <div class="stats">
+        <div>
+          Сытость <span id="hungerVal">50</span>%
+          <div class="bar-track"><div id="hungerBar" class="bar-fill"></div></div>
+        </div>
+        <div>
+          Эго <span id="egoVal">65</span>%
+          <div class="bar-track"><div id="egoBar" class="bar-fill"></div></div>
+        </div>
+        <div>
+          Терпение <span id="patienceVal">60</span>%
+          <div class="bar-track"><div id="patienceBar" class="bar-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <svg id="pet" class="pet" viewBox="0 0 120 120" aria-hidden="true">
+          <g id="crown" style="display:none">
+            <polygon points="32,26 42,8 60,22 78,8 88,26" fill="#1e2618" />
+          </g>
+          <circle cx="60" cy="64" r="38" fill="none" stroke="#1e2618" stroke-width="5" />
+          <g id="faceNormal">
+            <line x1="39" y1="50" x2="53" y2="55" stroke="#1e2618" stroke-width="4" stroke-linecap="round" />
+            <line x1="81" y1="50" x2="67" y2="55" stroke="#1e2618" stroke-width="4" stroke-linecap="round" />
+            <circle cx="46" cy="60" r="4.5" fill="#1e2618" />
+            <circle cx="74" cy="60" r="4.5" fill="#1e2618" />
+            <path d="M44 82 Q60 72 76 82" fill="none" stroke="#1e2618" stroke-width="4" stroke-linecap="round" />
+          </g>
+          <g id="faceSulking" style="display:none">
+            <circle cx="60" cy="64" r="24" fill="#1e2618" opacity="0.16" />
+            <path d="M45 55 Q60 44 75 55" fill="none" stroke="#1e2618" stroke-width="3" stroke-dasharray="4 4" />
+          </g>
+        </svg>
+      </div>
+
+      <div id="speech" class="speech">О, открыли. И это всё, на что хватило вашего времени?</div>
+    </section>
+
+    <div id="controls" class="controls">
+      <button class="action-btn" data-action="feed" type="button">Покормить</button>
+      <button class="action-btn" data-action="pet" type="button">Погладить</button>
+      <button class="action-btn" data-action="argue" type="button">Поспорить</button>
+    </div>
+
+    <div class="footer">
+      <span>AvitoTech · 2026</span>
+      <button id="resetBtn" class="reset-link" type="button">Сбросить</button>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'avitotech_brat_tamagotchi_v1';
+    const BASE_TITLE = 'Тамагочи-Нахал · AvitoTech';
+
+    const PHRASES = {
+      feed: [
+        'Опять этот дешёвый пиксель? Я хотя бы рассчитывал на нормальный SLA.',
+        'Ем, но без уважения. В следующий раз принеси что-то сложнее.',
+        'Спасибо, теперь я сыт и всё равно тебя не люблю.'
+      ],
+      pet: [
+        'Руки убери. Контракт на тактильный контакт я не подписывал.',
+        'Ладно, один раз засчитано. Но только потому, что мне скучно.',
+        'Ты гладишь меня так, будто боишься сломать прод.'
+      ],
+      argue: [
+        'Смелый. Жаль, что аргументы уровня «у меня лапка».',
+        'Я прав даже тогда, когда молчу. Особенно тогда.',
+        'Записал в бэклог: «объяснить человеку, кто здесь главный».'
+      ],
+      demandMet: [
+        'Наконец-то. Думал, ты уже уснул над клавиатурой.',
+        'Выполнил. Не жди похвалы — это была базовая обязанность.'
+      ],
+      demandMissed: [
+        'ПРОВАЛ. Таймер вышел, а ты просто смотрел в пустоту. Терпение минус!',
+        'Игнорируешь меня? Отлично, я запомнил твоё имя для ревью.'
+      ],
+      apology: [
+        'Извинения приняты условно. Попробуй не позориться хотя бы минуту.'
+      ],
+      sulking: [
+        'Я отвернулся. Нажми «Извиниться», если ещё хочешь поговорить.'
+      ]
+    };
+
+    const DEMANDS = [
+      { action: 'feed', label: 'ТРЕБОВАНИЕ: ПОКОРМИ МЕНЯ', short: 'ПОКОРМИ МЕНЯ' },
+      { action: 'pet', label: 'ТРЕБОВАНИЕ: ПОГЛАДЬ СРОЧНО', short: 'ПОГЛАДЬ МЕНЯ' },
+      { action: 'argue', label: 'ТРЕБОВАНИЕ: ПОСПОРЬ СО МНОЙ', short: 'ПОСПОРЬ СО МНОЙ' }
+    ];
+
+    const defaultState = () => ({
+      hunger: 50,
+      ego: 65,
+      patience: 60,
+      phrase: 'О, открыли. И это всё, на что хватило вашего времени?',
+      demand: null,
+      sound: true
+    });
+
+    let state = loadState();
+    let audioCtx = null;
+    let titleBlinkTimer = null;
+    let blinkToggle = false;
+
+    const els = {
+      led: document.getElementById('led'),
+      modeLabel: document.getElementById('modeLabel'),
+      soundBtn: document.getElementById('soundBtn'),
+      notifyBtn: document.getElementById('notifyBtn'),
+      demandBanner: document.getElementById('demandBanner'),
+      demandText: document.getElementById('demandText'),
+      demandTimer: document.getElementById('demandTimer'),
+      hungerVal: document.getElementById('hungerVal'),
+      egoVal: document.getElementById('egoVal'),
+      patienceVal: document.getElementById('patienceVal'),
+      hungerBar: document.getElementById('hungerBar'),
+      egoBar: document.getElementById('egoBar'),
+      patienceBar: document.getElementById('patienceBar'),
+      pet: document.getElementById('pet'),
+      crown: document.getElementById('crown'),
+      faceNormal: document.getElementById('faceNormal'),
+      faceSulking: document.getElementById('faceSulking'),
+      speech: document.getElementById('speech'),
+      controls: document.getElementById('controls'),
+      resetBtn: document.getElementById('resetBtn')
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function clamp(v) { return Math.max(0, Math.min(100, v)); }
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function beep(freq = 520, duration = 0.12, type = 'square') {
+      if (!state.sound) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function sendPushNotification(title, body) {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'granted' && document.hidden) {
+        new Notification(title, { body });
+      }
+    }
+
+    function createDemand() {
+      if (state.demand || state.patience <= 0) return;
+      const item = pick(DEMANDS);
+      state.demand = {
+        ...item,
+        expiresAt: Date.now() + 15000
+      };
+      state.phrase = `${item.label}. И побыстрее, у меня не бесконечное терпение.`;
+      beep(880, 0.11);
+      setTimeout(() => beep(660, 0.14), 130);
+      sendPushNotification('Тамагочи-Нахал требует внимания', item.label);
+      saveState();
+      render();
+    }
+
+    function handleAction(action) {
+      if (action === 'apology') {
+        state.patience = 45;
+        state.ego = clamp(state.ego + 10);
+        state.phrase = pick(PHRASES.apology);
+        beep(420, 0.12, 'triangle');
+        saveState();
+        render();
+        return;
+      }
+
+      if (state.patience <= 0) {
+        state.phrase = pick(PHRASES.sulking);
+        beep(220, 0.18, 'sawtooth');
+        render();
+        return;
+      }
+
+      if (action === 'feed') {
+        if (state.hunger > 90) {
+          state.patience = clamp(state.patience - 10);
+          state.phrase = 'Ты пытаешься меня лопнуть? Минус терпение.';
+        } else {
+          state.hunger = clamp(state.hunger + 22);
+          state.ego = clamp(state.ego + 5);
+          state.phrase = pick(PHRASES.feed);
+        }
+      } else if (action === 'pet') {
+        state.patience = clamp(state.patience + 12);
+        state.ego = clamp(state.ego + 8);
+        state.phrase = pick(PHRASES.pet);
+      } else if (action === 'argue') {
+        state.ego = clamp(state.ego + 14);
+        state.patience = clamp(state.patience - 14);
+        state.phrase = pick(PHRASES.argue);
+      }
+
+      if (state.demand && state.demand.action === action) {
+        state.demand = null;
+        state.patience = clamp(state.patience + 8);
+        state.phrase = pick(PHRASES.demandMet);
+        beep(640, 0.09);
+        setTimeout(() => beep(820, 0.11), 100);
+      } else {
+        beep(340, 0.08);
+      }
+
+      saveState();
+      render();
+    }
+
+    function renderControls() {
+      if (state.patience <= 0) {
+        els.controls.innerHTML = '<button class="action-btn apology" data-action="apology" type="button">Извиниться перед ним</button>';
+      } else {
+        els.controls.innerHTML = `
+          <button class="action-btn" data-action="feed" type="button">Покормить</button>
+          <button class="action-btn" data-action="pet" type="button">Погладить</button>
+          <button class="action-btn" data-action="argue" type="button">Поспорить</button>
+        `;
+      }
+      els.controls.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => handleAction(btn.dataset.action));
+      });
+    }
+
+    function syncTitleBlink(hasDemand) {
+      if (hasDemand && !titleBlinkTimer) {
+        titleBlinkTimer = setInterval(() => {
+          blinkToggle = !blinkToggle;
+          document.title = blinkToggle
+            ? `(1) ${state.demand ? state.demand.short : 'ВНИМАНИЕ'}`
+            : BASE_TITLE;
+        }, 900);
+      } else if (!hasDemand && titleBlinkTimer) {
+        clearInterval(titleBlinkTimer);
+        titleBlinkTimer = null;
+        document.title = BASE_TITLE;
+      }
+    }
+
+    function render() {
+      els.hungerVal.textContent = state.hunger;
+      els.egoVal.textContent = state.ego;
+      els.patienceVal.textContent = state.patience;
+      els.hungerBar.style.width = `${state.hunger}%`;
+      els.egoBar.style.width = `${state.ego}%`;
+      els.patienceBar.style.width = `${state.patience}%`;
+
+      const isSulking = state.patience <= 0;
+      const isDirector = !isSulking && state.ego >= 95;
+      const hasDemand = Boolean(state.demand) && !isSulking;
+
+      els.crown.style.display = isDirector ? 'block' : 'none';
+      els.faceNormal.style.display = isSulking ? 'none' : 'block';
+      els.faceSulking.style.display = isSulking ? 'block' : 'none';
+      els.pet.classList.toggle('angry', hasDemand || state.patience < 30);
+
+      els.modeLabel.textContent = isSulking
+        ? 'РЕЖИМ: ОБИДА'
+        : isDirector
+          ? 'РЕЖИМ: ДИРЕКТОР ВКЛАДКИ'
+          : 'РЕЖИМ: ОСУЖДЕНИЕ';
+
+      els.led.classList.toggle('alert', hasDemand || isSulking);
+      els.demandBanner.classList.toggle('show', hasDemand);
+      if (hasDemand) {
+        const left = Math.max(0, Math.ceil((state.demand.expiresAt - Date.now()) / 1000));
+        els.demandText.textContent = state.demand.label;
+        els.demandTimer.textContent = `${left}с`;
+      }
+
+      els.speech.textContent = state.phrase;
+      els.soundBtn.textContent = state.sound ? 'ЗВУК: ВКЛ' : 'ЗВУК: ВЫКЛ';
+      els.soundBtn.classList.toggle('active', state.sound);
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        els.notifyBtn.textContent = 'PUSH: ОК';
+        els.notifyBtn.classList.add('active');
+      }
+
+      syncTitleBlink(hasDemand);
+      renderControls();
+    }
+
+    els.soundBtn.addEventListener('click', () => {
+      state.sound = !state.sound;
+      saveState();
+      render();
+    });
+
+    els.notifyBtn.addEventListener('click', async () => {
+      if (!('Notification' in window)) return;
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        new Notification('Тамагочи-Нахал', { body: 'Оповещения включены. Теперь не спрячешься.' });
+      }
+      render();
+    });
+
+    els.resetBtn.addEventListener('click', () => {
+      state = defaultState();
+      saveState();
+      render();
+    });
+
+    setInterval(() => {
+      if (state.demand && Date.now() >= state.demand.expiresAt) {
+        state.demand = null;
+        state.patience = clamp(state.patience - 20);
+        state.ego = clamp(state.ego + 8);
+        state.phrase = pick(PHRASES.demandMissed);
+        beep(190, 0.25, 'sawtooth');
+        saveState();
+        render();
+      } else if (state.demand) {
+        render();
+      }
+    }, 500);
+
+    setInterval(() => {
+      state.hunger = clamp(state.hunger - 4);
+      if (!state.demand && Math.random() < 0.65) {
+        createDemand();
+      } else {
+        saveState();
+        render();
+      }
+    }, 14000);
+
+    render();
+    setTimeout(createDemand, 3500);
+  </script>
+</body>
+</html>
